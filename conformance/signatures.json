@@ -1,0 +1,46 @@
+{
+  "_comment": "Single source of truth for Airlock's Layer-1 conformance signatures. Language-neutral: each rule keys on symbol names / string literals that are byte-identical across languages. Matched literally (ripgrep -F) by check.sh. A HIT is a near-certain violation (high precision); a clean run is necessary, NOT sufficient (see CHECKLIST.md). The semgrep/ rules are a documented adaptation of THIS file, not a co-maintained copy.",
+  "rules": [
+    {
+      "id": "no-llm-in-redactor",
+      "invariant": "Inv 5 — deterministic secret-stripping",
+      "verdict": "fail",
+      "why": "Redaction MUST be rule-based, not an LLM judgement ('the model usually removes the OTP' is not a guarantee). An LLM call inside the redaction path is a hard violation.",
+      "scope_glob": "*redact* *sanit* *scrub* *strip*",
+      "forbid": ["anthropic", "openai", "@google/genai", "generateContent", "messages.create", "chat.completions", "ollama", "bedrock", "InferenceClient"]
+    },
+    {
+      "id": "llm-sdk-present",
+      "invariant": "Inv 5 — advisory",
+      "verdict": "warn",
+      "why": "An LLM SDK is referenced somewhere in the build. That is fine for the classifier, but it MUST NOT be in the redaction path. Confirm which file is your redactor (re-run with --redactor) — see CHECKLIST.md.",
+      "scope_glob": "",
+      "forbid": ["anthropic", "openai", "@google/genai", "generateContent", "chat.completions", "ollama", "bedrock"]
+    },
+    {
+      "id": "no-send-write-scopes",
+      "invariant": "Inv 7 — least privilege",
+      "verdict": "warn",
+      "why": "A write/send OAuth scope is present. The collector MUST be read-only; a send scope is allowed ONLY as a separate, narrower credential (grep cannot see credential isolation). Confirm it is not on the collector.",
+      "scope_glob": "",
+      "forbid": ["gmail.send", "gmail.modify", "https://mail.google.com/", ".readwrite", "drive.file", "chat:write", "channels:write", "Mail.Send", "Mail.ReadWrite"]
+    },
+    {
+      "id": "no-public-inbound",
+      "invariant": "Inv 2 — no public inbound surface",
+      "verdict": "warn",
+      "why": "An inbound HTTP/webhook server was detected. Airlock is a scheduled job, not a service. A loopback OAuth-callback listener is fine; a PUBLIC listener is a violation. Confirm the bind address.",
+      "scope_glob": "",
+      "forbid": ["app.post(", "@app.route", "@app.post", "@router.post", "createServer", "ListenAndServe", "FastAPI(", "express(", "Flask(", "app.listen(", "http.HandleFunc"]
+    },
+    {
+      "id": "no-durable-content-store",
+      "invariant": "Inv 4 — boundary, not a store",
+      "verdict": "warn",
+      "ignore_case": true,
+      "why": "A durable store was detected. Operational state (a cursor + heartbeat, e.g. state.json) is allowed; a database/table holding events or content is not. Confirm no event/content is persisted beyond the transient buffer.",
+      "scope_glob": "",
+      "forbid": ["create table", "insert into", "@entity", "@table", "mongoose.model", "typeorm", "sequelize", "better-sqlite3", "node:sqlite", "createcollection"]
+    }
+  ]
+}

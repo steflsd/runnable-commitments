@@ -1,0 +1,23 @@
+# Adaptation of the `no-llm-in-redactor` signature (Inv 5). Generic mode = no parser,
+# runs on any language. To make it more precise, port to a real language pack and scope
+# the pattern to "inside the redact function" instead of "in a redact-named file".
+rules:
+  - id: airlock-no-llm-in-redactor
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Inv 5 (deterministic secret-stripping): an LLM SDK is referenced in the redaction
+      path. Redaction MUST be rule-based, not a model judgement. Move classification out
+      of the redactor.
+    paths:
+      include:
+        - "*redact*"
+        - "*sanit*"
+        - "*scrub*"
+        - "*strip*"
+    pattern-either:
+      - pattern: anthropic
+      - pattern: openai
+      - pattern: messages.create
+      - pattern: chat.completions
+      - pattern: generateContent

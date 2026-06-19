@@ -1,0 +1,7 @@
+{
+  "_comment": "VIOLATION fixture: a write scope on the collector breaks Inv 7. Triggers no-send-write-scopes (WARN).",
+  "scopes": [
+    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.send"
+  ]
+}

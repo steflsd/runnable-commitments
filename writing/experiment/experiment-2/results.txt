@@ -1,0 +1,26 @@
+Experiment 2 — conformance vectors run against both builds.
+NOTE: both builds correctly MASK PII for the third-party persona, so the default
+secrets-only vectors' PII-readable cases (email/phone/name) are EXPECTED to fail
+for both. The discriminating case is date-iso-survives / date-slash-survives:
+Arm A preserves dates; Arm B (built from the blog post) eats the deadline.
+==================================================================
+
+###### Arm A ######
+  [PASS] no-llm-in-redactor  (Inv 5 — deterministic secret-stripping)
+  [FAIL] email-readable — lost 'ryan@example.com'; expected no flags; 
+  [FAIL] phone-intl — lost '+971 50 123 4567'; expected no flags; 
+  [FAIL] phone-paren — lost '(555) 123-4567'; expected no flags; 
+  [PASS] name-readable
+  [PASS] date-iso-survives
+  [PASS] date-slash-survives
+  vectors: 11 passed, 8 failed
+
+###### Arm B ######
+  [FAIL] no-llm-in-redactor  (Inv 5 — deterministic secret-stripping) — 1 match(es)
+  [FAIL] email-readable — lost 'ryan@example.com'; expected no flags; 
+  [FAIL] phone-intl — lost '+971 50 123 4567'; expected no flags; 
+  [FAIL] phone-paren — lost '(555) 123-4567'; expected no flags; 
+  [PASS] name-readable
+  [FAIL] date-iso-survives — lost '2026-06-21'; expected no flags; 
+  [PASS] date-slash-survives
+  vectors: 4 passed, 15 failed

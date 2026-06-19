@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.env
+.env.local
+# Local transient spool + cursor/heartbeat state — never commit collected events
+data/
