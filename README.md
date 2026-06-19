@@ -36,7 +36,7 @@ directory:
 
 And the headline:
 
-- **[The write-up](./writing/spec-vs-blogpost-experiment.md)** — *"Understanding is free. The
+- **[The write-up](https://snlr.us/writing/understanding-is-free/)** — *"Understanding is free. The
   contract isn't."* Two blind experiments: (1) does a spec beat a blog post when an agent builds
   from it? It does — but *only* at the contract and the check; the idea transfers through prose
   for free. (2) What happens when the artifact stops describing and starts *interrogating* the

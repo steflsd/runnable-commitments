@@ -1,6 +1,6 @@
 # Experiment appendix
 
-Raw artifacts for the post [`../spec-vs-blogpost-experiment.md`](../spec-vs-blogpost-experiment.md).
+Raw artifacts for the post [*"Understanding is free. The contract isn't."*](https://snlr.us/writing/understanding-is-free/).
 Two experiments, same overarching question: when you hand an AI agent an *artifact* and ask
 it to build, what about the artifact actually changes the build?
 
