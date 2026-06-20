@@ -28,6 +28,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$TARGET" ] || { echo "usage: ./check.sh <target-build-dir> [--redactor '<glob>'] [--adapter '<cmd>']" >&2; exit 2; }
+# A missing/empty target would make every rule match nothing and "pass" — a clean run on
+# NOTHING. Refuse it: a pass must be evidence about a build, not an artifact of the harness.
+[ -d "$TARGET" ] || { echo "error: target '$TARGET' is not a directory — refusing to report a pass on nothing" >&2; exit 2; }
 command -v rg >/dev/null || { echo "error: ripgrep (rg) not found" >&2; exit 2; }
 command -v jq >/dev/null || { echo "error: jq not found" >&2; exit 2; }
 
@@ -49,12 +52,23 @@ while read -r rule; do
   globs=$(jq -r '.scope_glob // ""' <<<"$rule")
   [ "$id" = "no-llm-in-redactor" ] && [ -n "$REDACTOR_GLOB" ] && globs="$REDACTOR_GLOB"
 
-  args=(--no-heading --line-number --color never -F -g '!node_modules' -g '!.git')
+  # Layer 1 keys on RUNNING-build behaviour, so it skips the places where literal matches
+  # are near-always false positives: tests/specs (which deliberately name forbidden things to
+  # assert they're rejected), generated goldens/snapshots, and prose docs. Excluding them is
+  # how the "a hit is near-certain" precision claim stays true.
+  args=(--no-heading --line-number --color never -F -g '!node_modules' -g '!.git'
+        -g '!*.test.*' -g '!*.spec.*' -g '!*_test.*' -g '!*.golden.*' -g '!*.snap'
+        -g '!*.md' -g '!docs')
   [ "$ic" = "true" ] && args+=(-i)
   for g in $globs; do args+=(-g "$g"); done
   while read -r pat; do args+=(-e "$pat"); done < <(jq -r '.forbid[]' <<<"$rule")
 
-  hits=$(rg "${args[@]}" "$TARGET" 2>/dev/null)
+  hits=$(rg "${args[@]}" "$TARGET" 2>/dev/null); rc=$?
+  # rg: 0 = matched, 1 = no match, >=2 = real error (bad glob, unreadable path). A scan that
+  # ERRORED is not a clean pass — surface it as a harness failure, never a green rule.
+  if [ "$rc" -ge 2 ]; then
+    echo "error: ripgrep failed (exit $rc) scanning '$TARGET' for rule '$id'" >&2; exit 2
+  fi
   if [ -z "$hits" ]; then
     printf '  [%s] %s  (%s)\n' "$(grn PASS)" "$id" "$inv"
   else
@@ -80,6 +94,12 @@ if [ -n "$ADAPTER" ]; then
     text=$(jq -r '.text // empty' <<<"$out" 2>/dev/null)
     if [ -z "$out" ] || ! jq -e . >/dev/null 2>&1 <<<"$out"; then
       printf '  [%s] %s — adapter produced no/invalid JSON\n' "$(red FAIL)" "$name"; vfail=$((vfail+1)); continue
+    fi
+    # Inv 5 is "deterministic", not merely "no LLM": same input MUST yield the same output.
+    # A second run that differs means redaction depends on time/randomness/unkeyed state.
+    out2=$(printf '%s' "$input" | bash -c "$ADAPTER" 2>/dev/null)
+    if [ "$out" != "$out2" ]; then
+      printf '  [%s] %s — non-deterministic output (Inv 5): redaction must be reproducible\n' "$(red FAIL)" "$name"; vfail=$((vfail+1)); continue
     fi
     problems=""
     while read -r s; do [ -n "$s" ] && grep -qF -- "$s" <<<"$text" && problems+="leaked '$s'; "; done < <(jq -r '.must_strip[]?' <<<"$c")

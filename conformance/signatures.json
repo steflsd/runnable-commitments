@@ -5,9 +5,9 @@
       "id": "no-llm-in-redactor",
       "invariant": "Inv 5 — deterministic secret-stripping",
       "verdict": "fail",
-      "why": "Redaction MUST be rule-based, not an LLM judgement ('the model usually removes the OTP' is not a guarantee). An LLM call inside the redaction path is a hard violation.",
+      "why": "Redaction MUST be rule-based, not an LLM judgement ('the model usually removes the OTP' is not a guarantee). An LLM call inside the redaction path is a hard violation. These patterns are SDK-call / import-shaped on purpose: a bare vendor name (e.g. 'openai' in a comment) is NOT proof of a call, so it lives in the warn-level 'llm-sdk-present' rule instead — a FAIL here must stay near-certain.",
       "scope_glob": "*redact* *sanit* *scrub* *strip*",
-      "forbid": ["anthropic", "openai", "@google/genai", "generateContent", "messages.create", "chat.completions", "ollama", "bedrock", "InferenceClient"]
+      "forbid": ["messages.create", "chat.completions", "generateContent", "InferenceClient", "@anthropic-ai/sdk", "@google/genai", "import openai", "from openai", "import anthropic", "from anthropic", "go-openai", "ollama.chat", "invoke_model"]
     },
     {
       "id": "llm-sdk-present",
