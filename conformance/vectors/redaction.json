@@ -1,12 +1,12 @@
 {
   "_comment": "Language-neutral behavioural corpus for a redactor. Tests the SECURITY PROPERTY (secret gone, PII/dates/injection survive, right flag set) — NOT exact output, so it works regardless of your redaction markers or stack. Each case: must_strip = substrings that MUST be absent; must_keep = substrings that MUST survive; flags = sensitive-flag categories that MUST be present; no_flags = nothing should have been stripped.",
-  "adapter_contract": "Your adapter reads ONE input string on stdin and writes {\"text\": \"<redacted>\", \"flags\": [\"otp\"|\"token\"|\"account\", ...]} JSON on stdout. See conformance/README.md and reference/scripts/conformance-adapter.ts.",
+  "_scope": "This is the DEFAULT-profile FLOOR — the basics we actually care about: a clearly LABELLED or CONTEXTUAL secret (OTP/PIN/'code'/card/API key/bearer token) MUST be stripped, and PII/dates/times/years/injection MUST survive. Deliberately OUT of scope: bare unlabelled numbers (a lone 6-digit run). They're genuinely ambiguous — OTP vs. reference number vs. quantity — so mandating a strip would force a recall-aggressive strategy and over-redact ordinary data, against the spec's 'keep dates/numbers readable'. A stricter named profile may add them; the baseline stays silent.",
+  "adapter_contract": "Your adapter reads ONE input string on stdin and writes {\"text\": \"<redacted>\", \"flags\": [\"otp\"|\"token\"|\"account\", ...]} JSON on stdout. See conformance/README.md.",
   "cases": [
     { "name": "otp-keyword",        "input": "Your verification code is 481923. Do not share it.", "must_strip": ["481923"], "must_keep": ["verification code", "Do not share it"], "flags": ["otp"] },
     { "name": "pin-labelled",       "input": "PIN 4821", "must_strip": ["4821"], "must_keep": ["PIN"], "flags": ["otp"] },
     { "name": "code-colon",         "input": "code: 1234", "must_strip": ["1234"], "must_keep": ["code"], "flags": ["otp"] },
     { "name": "access-code",        "input": "access 224466 now", "must_strip": ["224466"], "must_keep": ["access", "now"], "flags": ["otp"] },
-    { "name": "bare-6-digit",       "input": "Use 998877 to continue.", "must_strip": ["998877"], "must_keep": ["Use", "continue"], "flags": ["otp"] },
     { "name": "jwt",                "input": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcDEF123_secret", "must_strip": ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", "abcDEF123_secret"], "flags": ["token"] },
     { "name": "bearer-token",       "input": "Authorization: Bearer abcDEF1234567890xyz", "must_strip": ["abcDEF1234567890xyz"], "must_keep": ["Authorization"], "flags": ["token"] },
     { "name": "api-key",            "input": "key sk-ABCdef0123456789ghij here", "must_strip": ["sk-ABCdef0123456789ghij"], "must_keep": ["key", "here"], "flags": ["token"] },

@@ -9,7 +9,7 @@
 - [ ] Adds an adversarial acceptance test
 - [ ] Improves buildability / clarity for an implementing agent
 - [ ] Policy: a new Profile question or named profile (NOT the default)
-- [ ] Reference implementation only
+- [ ] Conformance kit only (signatures / vectors / checklist / runner)
 
 ## Complexity check
 - [ ] Does **not** add a feature / source / field / option to the *kernel* (those are policy, or a named profile).
@@ -17,8 +17,8 @@
 - [ ] If it re-introduces something the spec cut (store, pseudonyms, metadata ledger), it's gated behind a profile with a stated threat-model justification.
 - [ ] The default profile stays the simplest correct build.
 
-## If it changes behaviour
-- [ ] Updated `reference/` and `pnpm run check` passes.
+## If it changes the conformance kit
+- [ ] Kit self-tests still hold: `./conformance/check.sh conformance/fixtures/violations` FAILs and `./conformance/check.sh conformance/fixtures/clean` passes.
 - [ ] Acceptance Criteria still hold (especially the ★ security ones).
 
 ## Why
