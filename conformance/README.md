@@ -23,8 +23,9 @@ move to the [checklist](./CHECKLIST.md).
 | Layer | File | Checks | Tool |
 |---|---|---|---|
 | 1 — structural | `signatures.json` + `check.sh` | prohibitions that key on names/literals (LLM in redactor, send scopes, inbound server, durable store) | `rg` |
-| 2 — behavioural | `vectors/redaction.json` | the redactor actually strips secrets / keeps PII, dates, injection | `rg`+`jq`+your adapter |
+| 2 — behavioural | `vectors/redaction.json` | the redactor actually strips secrets / keeps PII, dates, injection (incl. a determinism re-run for Inv 5) | `rg`+`jq`+your adapter |
 | 3 — manual | `CHECKLIST.md` | architecture/dataflow/identity invariants no neutral static tool can see | you |
+| 4 — deployment | `deployment.sh` (sketch) + `CHECKLIST.md` | the floor: two genuinely separate principals at runtime — mechanizable *only* when the deployment is infra-as-code | `awk`+you |
 
 `signatures.json` is the **single source of truth.** The `semgrep/` rules are a
 *documented adaptation* (for anyone who wants Semgrep's "X inside function Y" scoping),
@@ -66,6 +67,11 @@ rest.
   and — critically — anything in a file the name-based rules didn't match. A clean Layer 1
   with unconventional names is **unreliable**; scope it with `--redactor` and do the
   checklist.
+- **Partially** (Layer 4, only when the deployment is infra-as-code): the two-principal
+  floor. `deployment.sh` flags any IAM block co-locating source-credential-read and
+  handoff-read for a human to confirm is the *collector*, not the *agent*. Wiring outside
+  IaC (runtime process identity, assume-role chains) stays manual — this raises the floor a
+  rung, it does not remove it.
 
 ## Testing the kit itself
 
