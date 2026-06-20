@@ -5,9 +5,10 @@ Two experiments, same overarching question: when you hand an AI agent an *artifa
 it to build, what about the artifact actually changes the build?
 
 Each agent was isolated, told to read only its brief, given an identical task. Briefs were
-sanitized so each stands alone. The conformance results are deterministic (the kit is
-rule-based); the *builds* came from stochastic agents and would vary on a re-run — these are
-the specific runs the post reasons about.
+sanitized so each stands alone. The conformance results are deterministic **for a given kit
+version** (the kit is rule-based); the *builds* came from stochastic agents and would vary on
+a re-run — these are the specific runs the post reasons about. The kit has since been
+hardened, so re-running today gives different numbers **by design** — see **Reproduce** below.
 
 ## [`experiment-1/`](./experiment-1) — spec vs. blog post
 
@@ -62,3 +63,10 @@ for arm in A B; do
     --adapter "python3 writing/experiment/experiment-2/builds/$arm/redact.py"
 done
 ```
+
+**Pinning.** The checked-in `results.txt` files were generated against the conformance kit at
+commit `37aa51d` (pre-hardening). The kit has since been tightened — `bare-6-digit` removed,
+`no-llm-in-redactor` narrowed to SDK-call/import shapes — so the commands above will print
+*different summaries* against the current kit. That's expected: the experiment is a fixed
+historical record; the kit evolves. To reproduce the exact numbers the post cites, pin the
+kit first: `git checkout 37aa51d -- conformance`.

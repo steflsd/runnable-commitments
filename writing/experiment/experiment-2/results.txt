@@ -3,6 +3,10 @@ NOTE: both builds correctly MASK PII for the third-party persona, so the default
 secrets-only vectors' PII-readable cases (email/phone/name) are EXPECTED to fail
 for both. The discriminating case is date-iso-survives / date-slash-survives:
 Arm A preserves dates; Arm B (built from the blog post) eats the deadline.
+
+PINNED — reflects the conformance kit at commit 37aa51d (pre-hardening). The kit has since
+been tightened, so totals may differ on a re-run; the discriminating date-iso-survives /
+date-slash-survives result is unaffected. To reproduce exactly: git checkout 37aa51d -- conformance.
 ==================================================================
 
 ###### Arm A ######
